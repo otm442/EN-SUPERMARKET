@@ -7,7 +7,7 @@ let selectedArea = "";
 let isCustomLocation = false;
 
 const DELIVERY_FEE = Number(STORE_CONFIG.deliveryFee || 20);
-const WA_PHONE = "233599602669";
+const WA_BASE_URL = "https://wa.me";
 
 function formatMoney(val) {
   return STORE_CONFIG.currency + " " + Number(val).toFixed(2);
@@ -98,7 +98,7 @@ function updateEmptyWhatsAppLink() {
     : "Hello E.N. Supermarket! I'm browsing your online store and need an item not listed on the menu.";
   const emptyLink = document.getElementById("empty-wa-link");
   if (emptyLink) {
-    emptyLink.href = "https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(msg);
+    emptyLink.href = WA_BASE_URL + encodeURIComponent(msg);
   }
 }
 
@@ -394,7 +394,7 @@ function syncWhatsAppLinks() {
   const link = document.getElementById("wa-checkout-link");
   if (!link) return;
   const msg = generateOrderReceipt();
-  link.href = "https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(msg);
+  link.href = WA_BASE_URL + encodeURIComponent(msg);
 }
 
 function validateCheckout() {
