@@ -402,7 +402,13 @@ function contactCustomRequest(source) {
   if (source === "search" && searched) {
     msg += "*" + searched + "*";
   }
-  openWhatsAppWithText(msg);
+ function prepareWhatsAppLink(anchorEl) {
+  if (!validateCheckout()) return false;
+  const msg = generateOrderReceipt();
+  anchorEl.href = "https://wa.me" + encodeURIComponent(msg);
+  return true;
+}
+
 }
 
 initApp();
