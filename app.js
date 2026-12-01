@@ -378,21 +378,15 @@ function validateCheckout() {
 }
 
 function openWhatsAppWithText(messageText) {
-  const waUrl = new URL("https://whatsapp.com");
-  waUrl.pathname = "send";
-  waUrl.searchParams.set("phone", WA_PHONE);
-  waUrl.searchParams.set("text", messageText);
-  window.location.href = waUrl.toString();
+  const url = "https://wa.me" + encodeURIComponent(messageText);
+  window.location.href = url;
 }
 
 function submitWhatsAppOrder() {
   if (!validateCheckout()) return;
   const msg = generateOrderReceipt();
   document.getElementById("celebration-modal").classList.remove("hidden");
-  setTimeout(() => {
-    document.getElementById("celebration-modal").classList.add("hidden");
-    openWhatsAppWithText(msg);
-  }, 900);
+  openWhatsAppWithText(msg);
 }
 
 function copyOrderFallback() {
