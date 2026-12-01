@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>E.N. Supermarket — UCC Convenience Store</title>
+  <meta name="theme-color" content="#116530" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="E.N. Supermarket" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <img src="icon.png" alt="E.N. Supermarket" class="brand-logo" onerror="this.style.display='none'" />
+        <div>
+          <h1 id="store-name">E.N. Supermarket</h1>
+          <div class="live-status">
+            <span class="pulse-dot"></span>
+            <span id="delivery-badge">Riders Active Around UCC</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="wa-header-btn" onclick="contactCustomRequest('general')">💬 WhatsApp</button>
+        <button type="button" class="cart-icon-btn" onclick="openCheckout()">🛒 <span id="header-cart-count">0</span></button>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <input type="text" id="search-input" placeholder="Search Milo, Indomie, Rice, Oil, Sardines..." oninput="handleSearch()" />
+      <button type="button" id="clear-search-btn" class="clear-search hidden" onclick="clearSearch()">✕</button>
+    </div>
+
+    <div class="quick-chips">
+      <button type="button" class="chip" onclick="applyQuickFilter('under15')">Under GH₵ 15</button>
+      <button type="button" class="chip" onclick="applyQuickFilter('indomie')">Indomie & Pasta</button>
+      <button type="button" class="chip" onclick="applyQuickFilter('milk')">Milk & Tea</button>
+      <button type="button" class="chip" onclick="applyQuickFilter('cartons')">Bulk Cartons</button>
+    </div>
+
+    <div id="category-tabs" class="category-tabs"></div>
+  </header>
+
+  <main class="main-wrap">
+    <section class="banner-section">
+      <img src="banner.jpg" alt="E.N. Supermarket" class="store-banner" onerror="this.parentElement.style.display='none'" />
+    </section>
+
+    <section id="popular-section" class="popular-section">
+      <div class="section-head">
+        <h2>🔥 Popular Around UCC</h2>
+        <span class="swipe-hint">Swipe left ➔</span>
+      </div>
+      <div id="popular-row" class="popular-row"></div>
+    </section>
+
+    <section class="catalog-section">
+      <div class="section-head">
+        <h2 id="catalog-heading">All Provisions</h2>
+        <span id="item-count-label" class="item-count"></span>
+      </div>
+
+      <div id="product-grid" class="product-grid"></div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <p>No matching item found in the catalog.</p>
+        <button type="button" class="unlisted-btn" onclick="contactCustomRequest('search')">Need something that's not here? Contact Us</button>
+      </div>
+
+      <div class="unlisted-card">
+        <div>
+          <strong>Need something that's not here?</strong>
+          <p>Ask us on WhatsApp—we'll check our shelf and deliver to your hostel.</p>
+        </div>
+        <button type="button" class="unlisted-btn" onclick="contactCustomRequest('general')">💬 Contact Us</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="floating-basket" class="floating-basket hidden" onclick="openCheckout()">
+    <div class="basket-left">
+      <span class="basket-badge" id="float-count">0</span>
+      <div>
+        <strong>Your basket is ready</strong>
+        <div class="basket-sub" id="float-subtotal">Items: GH₵ 0.00</div>
+      </div>
+    </div>
+    <span class="basket-cta">Checkout ➔</span>
+  </div>
+
+  <div id="toast" class="toast">Added to basket ✓</div>
+
+  <div id="checkout-overlay" class="overlay hidden" onclick="closeCheckout()"></div>
+  <aside id="checkout-sheet" class="checkout-sheet hidden">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2>Your Order Summary</h2>
+      <button type="button" class="close-sheet-btn" onclick="closeCheckout()">✕</button>
+    </div>
+
+    <div class="sheet-body">
+      <div id="cart-items-list" class="cart-items-list"></div>
+
+      <div class="bill-box">
+        <div class="bill-row"><span>Items Subtotal</span><span id="bill-subtotal">GH₵ 0.00</span></div>
+        <div class="bill-row delivery-row"><span>Delivery Fee (All UCC & Cape Coast Areas)</span><span id="bill-delivery">GH₵ 20.00</span></div>
+        <div class="bill-row grand-total"><span>Total to Pay</span><strong id="bill-total">GH₵ 20.00</strong></div>
+        <div class="payment-pill">💳 <strong>Policy:</strong> Payment Before Delivery</div>
+      </div>
+
+      <div class="checkout-form">
+        <label>Your Name *</label>
+        <input type="text" id="cust-name" placeholder="e.g., Kwame Mensah" oninput="saveCustomerDraft()" />
+
+        <label>Select Delivery Area (UCC & Cape Coast) *</label>
+        <div class="location-picker">
+          <input type="text" id="location-search" placeholder="Search Valco, Casford, Amamoma, Science..." onfocus="openLocationDropdown()" oninput="filterLocations()" />
+          <div id="location-dropdown" class="location-dropdown hidden"></div>
+        </div>
+
+        <div id="custom-location-wrap" class="hidden">
+          <label>Enter Your Custom Area / Community *</label>
+          <input type="text" id="custom-location-input" placeholder="Type your area or hostel name..." oninput="saveCustomerDraft()" />
+        </div>
+
+        <label>Room No. / Hostel / Nearby Landmark *</label>
+        <input type="text" id="cust-landmark" placeholder="e.g., Room 4, Block B, near School Park" oninput="saveCustomerDraft()" />
+
+        <label>Extra Note (Optional)</label>
+        <input type="text" id="cust-note" placeholder="Any special instruction for the rider..." />
+      </div>
+    </div>
+
+    <div class="sheet-footer">
+      <button type="button" class="wa-checkout-btn" onclick="submitWhatsAppOrder()">Order on WhatsApp (<span id="btn-total">GH₵ 20.00</span>)</button>
+      <button type="button" class="copy-order-btn" onclick="copyOrderFallback()">📋 Copy Order Summary</button>
+    </div>
+  </aside>
+
+  <div id="celebration-modal" class="celebration-modal hidden">
+    <div class="celebration-card">
+      <div class="celeb-icon">🎉</div>
+      <h3>Order Ready!</h3>
+      <p>Opening WhatsApp to send your order to <strong>E.N. Supermarket</strong>...</p>
+    </div>
+  </div>
+
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
