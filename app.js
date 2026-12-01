@@ -7,7 +7,7 @@ let selectedArea = "";
 let isCustomLocation = false;
 
 const DELIVERY_FEE = Number(STORE_CONFIG.deliveryFee || 20);
-const WA_PHONE = String(STORE_CONFIG.whatsappNumber || "233599602669").replace(/\D/g, "");
+const WA_PHONE = "233599602669";
 
 function formatMoney(val) {
   return STORE_CONFIG.currency + " " + Number(val).toFixed(2);
@@ -35,6 +35,7 @@ function initApp() {
   renderProductGrid();
   renderLocationList(UCC_LOCATIONS);
   updateCartUI();
+  syncWhatsAppLinks();
 }
 
 function buildCategoryTabs() {
@@ -55,12 +56,12 @@ function selectCategory(cat) {
   renderProductGrid();
 }
 
-function applyQuickFilter(type) {
+function applyQuickFilter(e, type) {
   quickFilter = (quickFilter === type) ? "" : type;
   activeCategory = "All";
   buildCategoryTabs();
   document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-  if (quickFilter) event.target.classList.add("active");
+  if (quickFilter && e && e.currentTarget) e.currentTarget.classList.add("active");
   renderProductGrid();
 }
 
@@ -68,12 +69,37 @@ function handleSearch() {
   const val = document.getElementById("search-input").value;
   document.getElementById("clear-search-btn").classList.toggle("hidden", !val);
   renderProductGrid();
+  updateEmptyWhatsAppLink();
+}
+
+function submitSearch(e) {
+  if (e) e.preventDefault();
+  const input = document.getElementById("search-input");
+  input.blur();
+  renderProductGrid();
+  updateEmptyWhatsAppLink();
+  const catalog = document.getElementById("catalog-section");
+  if (catalog) {
+    catalog.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
 function clearSearch() {
   document.getElementById("search-input").value = "";
   document.getElementById("clear-search-btn").classList.add("hidden");
   renderProductGrid();
+  updateEmptyWhatsAppLink();
+}
+
+function updateEmptyWhatsAppLink() {
+  const searched = document.getElementById("search-input").value.trim();
+  const msg = searched
+    ? "Hello E.N. Supermarket! I'm browsing your online store and couldn't find *" + searched + "*. Do you have it in stock?"
+    : "Hello E.N. Supermarket! I'm browsing your online store and need an item not listed on the menu.";
+  const emptyLink = document.getElementById("empty-wa-link");
+  if (emptyLink) {
+    emptyLink.href = "https://wa.me" + WA_PHONE + "?text=" + encodeURIComponent(msg);
+  }
 }
 
 function createCardHTML(item, isPopularCard) {
@@ -188,6 +214,7 @@ function changeQty(id, delta) {
   renderPopularRow();
   renderProductGrid();
   updateCartUI();
+  syncWhatsAppLinks();
 }
 
 function updateCartUI() {
@@ -278,7 +305,7 @@ function chooseArea(area, shouldSave) {
   document.getElementById("location-search").value = area;
   document.getElementById("location-dropdown").classList.add("hidden");
   document.getElementById("custom-location-wrap").classList.add("hidden");
-  if (shouldSave) saveCustomerDraft();
+  if (shouldSave) onCheckoutFormChange();
 }
 
 function selectCustomLocation(prefill) {
@@ -288,7 +315,7 @@ function selectCustomLocation(prefill) {
   document.getElementById("location-dropdown").classList.add("hidden");
   document.getElementById("custom-location-wrap").classList.remove("hidden");
   if (prefill) document.getElementById("custom-location-input").value = prefill;
-  saveCustomerDraft();
+  onCheckoutFormChange();
 }
 
 document.addEventListener("click", function(e) {
@@ -296,6 +323,11 @@ document.addEventListener("click", function(e) {
     document.getElementById("location-dropdown").classList.add("hidden");
   }
 });
+
+function onCheckoutFormChange() {
+  saveCustomerDraft();
+  syncWhatsAppLinks();
+}
 
 function saveCustomerDraft() {
   try {
@@ -312,6 +344,7 @@ function saveCustomerDraft() {
 
 function openCheckout() {
   updateCartUI();
+  syncWhatsAppLinks();
   document.getElementById("checkout-overlay").classList.remove("hidden");
   document.getElementById("checkout-sheet").classList.remove("hidden");
 }
@@ -357,6 +390,13 @@ function generateOrderReceipt() {
   return lines.join("\n");
 }
 
+function syncWhatsAppLinks() {
+  const link = document.getElementById("wa-checkout-link");
+  if (!link) return;
+  const msg = generateOrderReceipt();
+  link.href = "https://wa.me" + WA_PHONE + "?text=" + encodeURIComponent(msg);
+}
+
 function validateCheckout() {
   const ids = Object.keys(cart).map(Number);
   if (ids.length === 0) {
@@ -377,16 +417,13 @@ function validateCheckout() {
   return true;
 }
 
-function openWhatsAppWithText(messageText) {
-  const url = "https://wa.me" + encodeURIComponent(messageText);
-  window.location.href = url;
-}
-
-function submitWhatsAppOrder() {
-  if (!validateCheckout()) return;
-  const msg = generateOrderReceipt();
-  document.getElementById("celebration-modal").classList.remove("hidden");
-  openWhatsAppWithText(msg);
+function handleWhatsAppAnchorClick(e) {
+  if (!validateCheckout()) {
+    e.preventDefault();
+    return false;
+  }
+  syncWhatsAppLinks();
+  return true;
 }
 
 function copyOrderFallback() {
@@ -394,21 +431,6 @@ function copyOrderFallback() {
   navigator.clipboard.writeText(generateOrderReceipt()).then(() => {
     alert("Order copied! Paste it in WhatsApp to 0599602669.");
   });
-}
-
-function contactCustomRequest(source) {
-  const searched = document.getElementById("search-input").value.trim();
-  let msg = "Hello E.N. Supermarket! I'm browsing your online store and I need something that's not listed on the menu. Could you help me check if you have: ";
-  if (source === "search" && searched) {
-    msg += "*" + searched + "*";
-  }
- function prepareWhatsAppLink(anchorEl) {
-  if (!validateCheckout()) return false;
-  const msg = generateOrderReceipt();
-  anchorEl.href = "https://wa.me" + encodeURIComponent(msg);
-  return true;
-}
-
 }
 
 initApp();
