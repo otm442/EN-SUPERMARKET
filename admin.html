@@ -217,6 +217,7 @@
       </div>
     </div>
   </div>
+  <script 
   <script src="products.js"></script>
   <script>
     const DEFAULT_ADMIN_PIN = "ENMARKET";
@@ -289,10 +290,12 @@
       loadSavedGitHubConfig();
       try {
         await pushProductsFileToGitHub("Update store settings from Admin Portal");
+        alert("✅ Connected & Synced successfully!");
       } catch (err) {
         alert("Connection saved, sync note: " + err.message);
       }
     }
+
     function handlePhotoSelected(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -322,7 +325,7 @@
       reader.readAsDataURL(file);
     }
 
-             function downloadProductsFile() {
+    function downloadProductsFile() {
       const contentStr =
         "const STORE_CONFIG = " + JSON.stringify(storeCfg, null, 2) + ";\n\n" +
         "const UCC_LOCATIONS = " + JSON.stringify(locationsList, null, 2) + ";\n\n" +
@@ -354,44 +357,11 @@
           else reject(new Error(data.message || ("GitHub HTTP " + xhr.status)));
         };
         xhr.onerror = function () {
-          reject(new Error("API blocked (HTTP 0). Use 'Download products.js' button below to update manually."));
+          reject(new Error("Network error calling " + url));
         };
         xhr.send(body ? JSON.stringify(body) : null);
       });
     }
-
-        const cleanOwner = cfg.owner.trim();
-        const cleanRepo = cfg.repo.trim();
-        const cleanToken = cfg.token.trim();
-        const m = method || "GET";
-        const cacheBust = (m === "GET") ? ("?t=" + Date.now()) : "";
-        const url = "https://github.com" + cleanOwner + "/" + cleanRepo + "/contents/" + path + cacheBust;
-
-        const xhr = new XMLHttpRequest();
-        xhr.open(m, url, true);
-        xhr.setRequestHeader("Authorization", "Bearer " + cleanToken);
-        xhr.setRequestHeader("Accept", "application/vnd.github.v3+json");
-        if (body) {
-          xhr.setRequestHeader("Content-Type", "text/plain;charset=UTF-8");
-        }
-        xhr.onload = function () {
-          let data = {};
-          try { data = JSON.parse(xhr.responseText || "{}"); } catch (e) {}
-          if (xhr.status >= 200 && xhr.status < 300) {
-            resolve(data);
-          } else {
-            reject(new Error(data.message || ("GitHub HTTP " + xhr.status)));
-          }
-        };
-        xhr.onerror = function () {
-          reject(new Error("Browser blocked request to " + url));
-        };
-        xhr.send(body ? JSON.stringify(body) : null);
-      });
-    }
-
-
-
     async function loadFromGitHub() {
       try {
         const file = await ghRequest("products.js", "GET");
@@ -421,6 +391,7 @@
         sha: file.sha
       });
     }
+
     async function saveAndPublishProduct() {
       const name = document.getElementById("prod-name").value.trim();
       const price = parseFloat(document.getElementById("prod-price").value);
@@ -435,7 +406,7 @@
         return;
       }
       if (!editId && !selectedPhotoBase64) {
-        alert("Please tap the photo box to pick a product photo from your phone gallery.");
+        alert("Please tap the photo box to pick a product photo from your gallery.");
         return;
       }
 
@@ -566,3 +537,4 @@
   </script>
 </body>
 </html>
+
