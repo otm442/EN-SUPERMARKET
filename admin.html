@@ -320,25 +320,28 @@
       reader.readAsDataURL(file);
     }
 
-    async function ghRequest(path, method, body) {
+        async function ghRequest(path, method, body) {
       const cfg = JSON.parse(localStorage.getItem("en_gh_cfg") || "{}");
       if (!cfg.owner || !cfg.token) throw new Error("Please configure your GitHub Token in ⚙️ Setup first.");
-      const cacheBust = (method === "GET") ? ("?t=" + Date.now()) : "";
-      const url = "https://github.com" + cfg.owner + "/" + cfg.repo + "/contents/" + path + cacheBust;
-      const opts = {
-        method: method || "GET",
-        headers: {
-          "Authorization": "Bearer " + cfg.token,
-          "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
-        }
+      const cleanToken = cfg.token.replace(/[^\x21-\x7E]/g, "");
+      const m = method || "GET";
+      const cacheBust = (m === "GET") ? ("?t=" + Date.now()) : "";
+      const url = "https://github.com" + cfg.owner.trim() + "/" + cfg.repo.trim() + "/contents/" + path + cacheBust;
+      const headers = {
+        "Authorization": "token " + cleanToken,
+        "Accept": "application/vnd.github+json"
       };
-      if (body) opts.body = JSON.stringify(body);
+      const opts = { method: m, headers: headers };
+      if (body) {
+        headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
       const res = await fetch(url, opts);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "GitHub API error");
+      if (!res.ok) throw new Error(data.message || ("HTTP " + res.status));
       return data;
     }
+
 
     async function loadFromGitHub() {
       try {
