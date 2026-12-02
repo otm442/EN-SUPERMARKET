@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Admin Portal — E.N. Supermarket</title>
+  <meta name="theme-color" content="#116530" />
+  <style>
+    :root {
+      --primary: #116530;
+      --primary-dark: #0b4721;
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 50px; }
+    .hidden { display: none !important; }
+    .top-bar {
+      background: var(--primary); color: #fff; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .top-bar h1 { font-size: 16px; font-weight: 800; }
+    .top-actions { display: flex; gap: 8px; }
+    .btn-sm {
+      background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .pin-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--primary-dark);
+    }
+    .pin-card {
+      background: #fff; border-radius: 18px; padding: 26px 20px; width: 100%; max-width: 340px; text-align: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+    }
+    .pin-card h2 { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+    .pin-card p { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .pin-input {
+      width: 100%; height: 48px; font-size: 18px; letter-spacing: 4px; text-align: center; font-weight: 800;
+      border: 2px solid #d1d5db; border-radius: 12px; margin-bottom: 12px; outline: none;
+    }
+    .pin-input:focus { border-color: var(--primary); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .card-head h2 { font-size: 15px; font-weight: 800; }
+    label { display: block; font-size: 12px; font-weight: 700; margin: 10px 0 4px; color: #374151; }
+    input[type="text"], input[type="number"], input[type="password"], select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 10px;
+      font-size: 14px; background: #fff; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .photo-box {
+      border: 2px dashed #9ca3af; border-radius: 12px; padding: 14px; text-align: center;
+      background: #f9fafb; cursor: pointer; margin-top: 4px;
+    }
+    .photo-preview {
+      width: 110px; height: 110px; object-fit: cover; border-radius: 10px;
+      margin: 8px auto 0; display: block; border: 1px solid var(--border);
+    }
+    .toggles { display: flex; gap: 16px; margin: 12px 0; }
+    .toggle-item { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .toggle-item input { width: 18px; height: 18px; accent-color: var(--primary); }
+    .btn-primary {
+      width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 12px;
+      padding: 13px; font-size: 14.5px; font-weight: 800; cursor: pointer; margin-top: 8px;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary {
+      background: #f3f4f6; color: var(--text); border: 1px solid #d1d5db; border-radius: 10px;
+      padding: 9px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .admin-search { margin-bottom: 10px; }
+    .prod-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid #f3f4f6;
+    }
+    .prod-row:last-child { border-bottom: none; }
+    .prod-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .prod-thumb { width: 48px; height: 48px; border-radius: 9px; object-fit: cover; background: #f3f4f6; flex-shrink: 0; }
+    .prod-meta strong { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+    .prod-meta span { font-size: 11.5px; color: var(--muted); }
+    .prod-btns { display: flex; gap: 5px; flex-shrink: 0; }
+    .pill-btn { border: none; border-radius: 7px; padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .pill-in { background: #dcfce7; color: #166534; }
+    .pill-out { background: #fee2e2; color: #991b1b; }
+    .pill-edit { background: #e0f2fe; color: #075985; }
+    .pill-del { background: #f3f4f6; color: #4b5563; }
+    .status-banner { padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; margin-bottom: 12px; }
+    .status-ok { background: #dcfce7; color: #166534; }
+    .status-warn { background: #fef9c3; color: #854d0e; }
+  </style>
+</head>
+<body>
+  <div id="pin-screen" class="pin-screen">
+    <div class="pin-card">
+      <div style="font-size:36px;margin-bottom:6px;">🔐</div>
+      <h2>Admin Portal</h2>
+      <p>Enter your Admin PIN to manage store products.</p>
+      <input type="password" id="pin-field" class="pin-input" placeholder="Enter PIN" onkeyup="if(event.key==='Enter') handlePinSubmit()" />
+      <button type="button" class="btn-primary" onclick="handlePinSubmit()">Unlock Portal</button>
+    </div>
+  </div>
+
+  <div id="admin-app" class="hidden">
+    <header class="top-bar">
+      <h1>🛠️ E.N. Supermarket Admin</h1>
+      <div class="top-actions">
+        <a href="index.html" target="_blank" class="btn-sm">View Store ↗</a>
+        <button type="button" class="btn-sm" onclick="toggleSettings()">⚙️ Setup</button>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div id="sync-status" class="status-banner status-warn">
+        ⚠️ Tap <strong>⚙️ Setup</strong> once to connect your GitHub Token so changes publish live automatically.
+      </div>
+
+      <div id="setup-card" class="card hidden">
+        <div class="card-head">
+          <h2>🔗 Connect GitHub Auto-Publish</h2>
+          <button type="button" class="btn-secondary" onclick="toggleSettings()">Close</button>
+        </div>
+        <p style="font-size:12px;color:#4b5563;line-height:1.45;margin-bottom:8px;">
+          Paste your GitHub username (<strong>otm442</strong>), repository name (<strong>EN-SUPERMARKET</strong>), and Fine-grained Personal Access Token (with <strong>Contents: Read & Write</strong> permission).
+        </p>
+        <div class="row-2">
+          <div>
+            <label>GitHub Username</label>
+            <input type="text" id="gh-owner" value="otm442" />
+          </div>
+          <div>
+            <label>Repository Name</label>
+            <input type="text" id="gh-repo" value="EN-SUPERMARKET" />
+          </div>
+        </div>
+        <label>GitHub Personal Access Token *</label>
+        <input type="password" id="gh-token" placeholder="github_pat_..." />
+        <div class="row-2">
+          <div>
+            <label>Delivery Fee (GH₵)</label>
+            <input type="number" id="cfg-fee" value="20" step="1" />
+          </div>
+          <div>
+            <label>Change Admin PIN (Optional)</label>
+            <input type="password" id="cfg-new-pin" placeholder="Current: ENMARKET" />
+          </div>
+        </div>
+        <button type="button" class="btn-primary" onclick="saveGitHubConfig()">Save Connection & Sync</button>
+      </div>
+      <div class="card" id="form-card">
+        <div class="card-head">
+          <h2 id="form-heading">➕ Add New Product</h2>
+          <button type="button" id="cancel-edit-btn" class="btn-secondary hidden" onclick="resetProductForm()">Cancel Edit</button>
+        </div>
+
+        <input type="hidden" id="edit-id" value="" />
+
+        <label>Product Photo (Choose from Phone Gallery / Camera) *</label>
+        <div class="photo-box" onclick="document.getElementById('photo-file').click()">
+          <span style="font-size:13px;font-weight:700;color:#116530;">📸 Tap to Pick Photo from Gallery</span>
+          <div style="font-size:11px;color:#6b7280;margin-top:3px;">Auto-compressed for fast loading on student phones</div>
+          <img id="photo-preview" class="photo-preview hidden" src="" alt="Preview" />
+        </div>
+        <input type="file" id="photo-file" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
+
+        <label>Product Name *</label>
+        <input type="text" id="prod-name" placeholder="e.g., Ideal Evaporated Milk 160g" />
+
+        <div class="row-2">
+          <div>
+            <label>Price (GH₵) *</label>
+            <input type="number" id="prod-price" step="0.50" placeholder="e.g., 12.00" />
+          </div>
+          <div>
+            <label>Category *</label>
+            <input type="text" id="prod-cat" list="cat-suggestions" placeholder="Select or type category" />
+            <datalist id="cat-suggestions">
+              <option value="Dairy & Beverages"></option>
+              <option value="Noodles & Pasta"></option>
+              <option value="Rice & Grains"></option>
+              <option value="Cooking Essentials"></option>
+              <option value="Canned Foods"></option>
+              <option value="Snacks & Biscuits"></option>
+              <option value="Toiletries & Home"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <label>Short Description (Shown when customer taps photo)</label>
+        <textarea id="prod-desc" rows="2" placeholder="e.g., Rich creamy milk tin for tea, Milo, and cereal."></textarea>
+
+        <div class="toggles">
+          <label class="toggle-item"><input type="checkbox" id="prod-popular" /> 🔥 Popular Item</label>
+          <label class="toggle-item"><input type="checkbox" id="prod-stock" checked /> ✅ In Stock</label>
+        </div>
+
+        <button type="button" id="publish-btn" class="btn-primary" onclick="saveAndPublishProduct()">🚀 Save & Publish to Live Store</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>📦 Store Inventory (<span id="admin-count">0</span>)</h2>
+          <button type="button" class="btn-secondary" onclick="loadFromGitHub()">↻ Refresh</button>
+        </div>
+        <input type="text" id="admin-search" class="admin-search" placeholder="Filter products..." oninput="renderAdminList()" />
+        <div id="admin-product-list"></div>
+      </div>
+    </div>
+  </div>
+  <script src="products.js"></script>
+  <script>
+    const DEFAULT_ADMIN_PIN = "ENMARKET";
+
+    let adminProducts = (typeof MENU_ITEMS !== "undefined") ? [...MENU_ITEMS] : [];
+    let storeCfg = (typeof STORE_CONFIG !== "undefined") ? { ...STORE_CONFIG } : {
+      storeName: "E.N. Supermarket",
+      currency: "GH₵",
+      whatsappNumber: "233599602669",
+      deliveryFee: 20,
+      deliveryBadgeText: "Riders Active Around UCC",
+      paymentNotice: "Payment Before Delivery"
+    };
+    let locationsList = (typeof UCC_LOCATIONS !== "undefined") ? [...UCC_LOCATIONS] : [];
+
+    let selectedPhotoBase64 = "";
+    let existingImageUrl = "";
+
+    function handlePinSubmit() {
+      const val = document.getElementById("pin-field").value.trim().toUpperCase();
+      const activePin = (localStorage.getItem("en_admin_pin") || DEFAULT_ADMIN_PIN).toUpperCase();
+      if (val === activePin) {
+        document.getElementById("pin-screen").classList.add("hidden");
+        document.getElementById("admin-app").classList.remove("hidden");
+        loadSavedGitHubConfig();
+        renderAdminList();
+      } else {
+        alert("Incorrect PIN. Try again.");
+        document.getElementById("pin-field").value = "";
+      }
+    }
+
+    function toggleSettings() {
+      document.getElementById("setup-card").classList.toggle("hidden");
+    }
+
+    function loadSavedGitHubConfig() {
+      const cfg = JSON.parse(localStorage.getItem("en_gh_cfg") || "{}");
+      if (cfg.owner) document.getElementById("gh-owner").value = cfg.owner;
+      if (cfg.repo) document.getElementById("gh-repo").value = cfg.repo;
+      if (cfg.token) document.getElementById("gh-token").value = cfg.token;
+      document.getElementById("cfg-fee").value = storeCfg.deliveryFee || 20;
+
+      if (cfg.owner && cfg.repo && cfg.token) {
+        const banner = document.getElementById("sync-status");
+        banner.className = "status-banner status-ok";
+        banner.innerHTML = "✅ Connected to <strong>" + cfg.owner + "/" + cfg.repo + "</strong> — Ready to publish live!";
+        loadFromGitHub();
+      } else {
+        document.getElementById("setup-card").classList.remove("hidden");
+      }
+    }
+
+    async function saveGitHubConfig() {
+      const owner = document.getElementById("gh-owner").value.trim() || "otm442";
+      const repo = document.getElementById("gh-repo").value.trim() || "EN-SUPERMARKET";
+      const token = document.getElementById("gh-token").value.trim();
+      const newPin = document.getElementById("cfg-new-pin").value.trim().toUpperCase();
+      const fee = Number(document.getElementById("cfg-fee").value || 20);
+
+      if (!token) {
+        alert("Please paste your GitHub Personal Access Token.");
+        return;
+      }
+      if (newPin) localStorage.setItem("en_admin_pin", newPin);
+
+      storeCfg.deliveryFee = fee;
+      localStorage.setItem("en_gh_cfg", JSON.stringify({ owner, repo, token }));
+      document.getElementById("setup-card").classList.add("hidden");
+      loadSavedGitHubConfig();
+      try {
+        await pushProductsFileToGitHub("Update store settings from Admin Portal");
+      } catch (err) {
+        alert("Connection saved, sync note: " + err.message);
+      }
+    }
+    function handlePhotoSelected(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const MAX = 600;
+          let w = img.width, h = img.height;
+          if (w > MAX || h > MAX) {
+            if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+            else { w = Math.round(w * MAX / h); h = MAX; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          selectedPhotoBase64 = dataUrl.split(",")[1];
+
+          const prev = document.getElementById("photo-preview");
+          prev.src = dataUrl;
+          prev.classList.remove("hidden");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function ghRequest(path, method, body) {
+      const cfg = JSON.parse(localStorage.getItem("en_gh_cfg") || "{}");
+      if (!cfg.owner || !cfg.token) throw new Error("Please configure your GitHub Token in ⚙️ Setup first.");
+      const cacheBust = (method === "GET") ? ("?t=" + Date.now()) : "";
+      const url = "https://github.com" + cfg.owner + "/" + cfg.repo + "/contents/" + path + cacheBust;
+      const opts = {
+        method: method || "GET",
+        headers: {
+          "Authorization": "Bearer " + cfg.token,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        }
+      };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "GitHub API error");
+      return data;
+    }
+
+    async function loadFromGitHub() {
+      try {
+        const file = await ghRequest("products.js", "GET");
+        const decoded = decodeURIComponent(escape(atob(file.content.replace(/\n/g, ""))));
+        const fn = new Function(decoded + "\nreturn { STORE_CONFIG, UCC_LOCATIONS, MENU_ITEMS };");
+        const parsed = fn();
+        if (parsed.MENU_ITEMS) adminProducts = parsed.MENU_ITEMS;
+        if (parsed.STORE_CONFIG) storeCfg = parsed.STORE_CONFIG;
+        if (parsed.UCC_LOCATIONS) locationsList = parsed.UCC_LOCATIONS;
+        renderAdminList();
+      } catch (err) {
+        console.warn("Using local products.js:", err.message);
+      }
+    }
+
+    async function pushProductsFileToGitHub(commitMsg) {
+      const file = await ghRequest("products.js", "GET");
+      const contentStr =
+        "const STORE_CONFIG = " + JSON.stringify(storeCfg, null, 2) + ";\n\n" +
+        "const UCC_LOCATIONS = " + JSON.stringify(locationsList, null, 2) + ";\n\n" +
+        "const MENU_ITEMS = " + JSON.stringify(adminProducts, null, 2) + ";\n";
+
+      const encoded = btoa(unescape(encodeURIComponent(contentStr)));
+      await ghRequest("products.js", "PUT", {
+        message: commitMsg || "Update catalog via Admin Portal",
+        content: encoded,
+        sha: file.sha
+      });
+    }
+    async function saveAndPublishProduct() {
+      const name = document.getElementById("prod-name").value.trim();
+      const price = parseFloat(document.getElementById("prod-price").value);
+      const category = document.getElementById("prod-cat").value.trim() || "General Provisions";
+      const description = document.getElementById("prod-desc").value.trim() || name;
+      const popular = document.getElementById("prod-popular").checked;
+      const inStock = document.getElementById("prod-stock").checked;
+      const editId = document.getElementById("edit-id").value;
+
+      if (!name || isNaN(price) || price <= 0) {
+        alert("Please enter a valid Product Name and Price.");
+        return;
+      }
+      if (!editId && !selectedPhotoBase64) {
+        alert("Please tap the photo box to pick a product photo from your phone gallery.");
+        return;
+      }
+
+      const btn = document.getElementById("publish-btn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Uploading & Publishing...";
+
+      try {
+        let finalImageUrl = existingImageUrl || "icon.png";
+        if (selectedPhotoBase64) {
+          const fileName = "images/prod-" + Date.now() + ".jpg";
+          await ghRequest(fileName, "PUT", {
+            message: "Upload photo for " + name,
+            content: selectedPhotoBase64
+          });
+          finalImageUrl = fileName;
+        }
+
+        if (editId) {
+          const idx = adminProducts.findIndex(p => Number(p.id) === Number(editId));
+          if (idx > -1) {
+            adminProducts[idx] = { id: Number(editId), name, price, category, popular, inStock, image: finalImageUrl, description };
+          }
+        } else {
+          const nextId = adminProducts.length ? Math.max(...adminProducts.map(p => Number(p.id))) + 1 : 1;
+          adminProducts.unshift({ id: nextId, name, price, category, popular, inStock, image: finalImageUrl, description });
+        }
+
+        await pushProductsFileToGitHub((editId ? "Edit " : "Add ") + name);
+        resetProductForm();
+        renderAdminList();
+        alert("✅ Saved & Published! Your live store will update within 60 seconds.");
+      } catch (err) {
+        alert("Save Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Save & Publish to Live Store";
+      }
+    }
+
+    function editProduct(id) {
+      const p = adminProducts.find(item => Number(item.id) === Number(id));
+      if (!p) return;
+      document.getElementById("edit-id").value = p.id;
+      document.getElementById("prod-name").value = p.name;
+      document.getElementById("prod-price").value = p.price;
+      document.getElementById("prod-cat").value = p.category;
+      document.getElementById("prod-desc").value = p.description || "";
+      document.getElementById("prod-popular").checked = !!p.popular;
+      document.getElementById("prod-stock").checked = p.inStock !== false;
+      existingImageUrl = p.image || "icon.png";
+      selectedPhotoBase64 = "";
+
+      const prev = document.getElementById("photo-preview");
+      prev.src = existingImageUrl;
+      prev.classList.remove("hidden");
+
+      document.getElementById("form-heading").textContent = "✏️ Edit Product";
+      document.getElementById("cancel-edit-btn").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetProductForm() {
+      document.getElementById("edit-id").value = "";
+      document.getElementById("prod-name").value = "";
+      document.getElementById("prod-price").value = "";
+      document.getElementById("prod-cat").value = "";
+      document.getElementById("prod-desc").value = "";
+      document.getElementById("prod-popular").checked = false;
+      document.getElementById("prod-stock").checked = true;
+      document.getElementById("photo-file").value = "";
+      document.getElementById("photo-preview").classList.add("hidden");
+      selectedPhotoBase64 = "";
+      existingImageUrl = "";
+      document.getElementById("form-heading").textContent = "➕ Add New Product";
+      document.getElementById("cancel-edit-btn").classList.add("hidden");
+    }
+
+    async function toggleStock(id) {
+      const p = adminProducts.find(item => Number(item.id) === Number(id));
+      if (!p) return;
+      p.inStock = !p.inStock;
+      renderAdminList();
+      try {
+        await pushProductsFileToGitHub("Toggle stock for " + p.name);
+      } catch (err) {
+        alert("Failed to sync stock change: " + err.message);
+      }
+    }
+
+    async function deleteProduct(id) {
+      const p = adminProducts.find(item => Number(item.id) === Number(id));
+      if (!p || !confirm("Delete \"" + p.name + "\" from your store?")) return;
+      adminProducts = adminProducts.filter(item => Number(item.id) !== Number(id));
+      renderAdminList();
+      try {
+        await pushProductsFileToGitHub("Delete " + p.name);
+      } catch (err) {
+        alert("Failed to sync delete: " + err.message);
+      }
+    }
+
+    function renderAdminList() {
+      const q = document.getElementById("admin-search").value.trim().toLowerCase();
+      const filtered = adminProducts.filter(p =>
+        p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
+      );
+      document.getElementById("admin-count").textContent = adminProducts.length;
+      const list = document.getElementById("admin-product-list");
+
+      list.innerHTML = filtered.map(p =>
+        '<div class="prod-row">' +
+          '<div class="prod-left">' +
+            '<img src="' + p.image + '" class="prod-thumb" onerror="this.src=\'icon.png\'" />' +
+            '<div class="prod-meta">' +
+              '<strong>' + p.name + '</strong>' +
+              '<span>GH₵ ' + Number(p.price).toFixed(2) + ' • ' + p.category + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="prod-btns">' +
+            '<button type="button" class="pill-btn ' + (p.inStock ? 'pill-in' : 'pill-out') + '" onclick="toggleStock(' + p.id + ')">' + (p.inStock ? 'In Stock' : 'Out') + '</button>' +
+            '<button type="button" class="pill-btn pill-edit" onclick="editProduct(' + p.id + ')">Edit</button>' +
+            '<button type="button" class="pill-btn pill-del" onclick="deleteProduct(' + p.id + ')">🗑️</button>' +
+          '</div>' +
+        '</div>'
+      ).join("");
+    }
+  </script>
+</body>
+</html>
